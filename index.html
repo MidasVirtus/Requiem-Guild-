@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Boss Timer</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background-color: #282c34;
+            color: white;
+            padding-top: 50px;
+        }
+        .boss-card {
+            background-color: #3a404c;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 400px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #61dafb;
+        }
+        #countdown {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #4CAF50; /* Green color for active timer */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="boss-card">
+        <h1>World Boss: Kael'thas</h1>
+        <p>Next Respawn Time:</p>
+        <div id="countdown">Loading...</div>
+    </div>
+
+    <script>
+        function startTimer() {
+            // **STEP 1: Define the target respawn time**
+            // For this example, let's set the target for 14:00 (2:00 PM) today.
+            const TARGET_HOUR = 14; 
+            const TARGET_MINUTE = 0; 
+
+            // **STEP 2: The main timer function**
+            const timer = setInterval(function() {
+                const now = new Date();
+                
+                // Set the target date for today
+                let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), TARGET_HOUR, TARGET_MINUTE, 0, 0);
+                
+                // If the target time has already passed today, set it for tomorrow
+                if (now > targetDate) {
+                    targetDate.setDate(targetDate.getDate() + 1);
+                }
+
+                // Calculate the difference in milliseconds
+                const distance = targetDate - now;
+
+                // Time calculations for days, hours, minutes and seconds
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                // Format the output (add leading zero if < 10)
+                const countdownDisplay = 
+                    String(hours).padStart(2, '0') + "h " +
+                    String(minutes).padStart(2, '0') + "m " +
+                    String(seconds).padStart(2, '0') + "s";
+
+                // Display the result in the element with id="countdown"
+                document.getElementById("countdown").innerHTML = countdownDisplay;
+
+                // If the count down is finished, display a message
+                if (distance < 0) {
+                    clearInterval(timer);
+                    document.getElementById("countdown").innerHTML = "RESPAWNED!";
+                    // Optionally, reload the page or restart the timer for the next day
+                    setTimeout(startTimer, 5000); 
+                }
+            }, 1000); // Update every 1 second
+        }
+
+        startTimer();
+    </script>
+
+</body>
+</html>
